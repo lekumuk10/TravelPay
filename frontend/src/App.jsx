@@ -3,12 +3,17 @@ import { useState } from "react";
 import Login from "./components/Login";
 import Register from "./components/Register";
 import Hotels from "./components/Hotels";
+import HotelDetails from "./components/HotelDetails";
+import BookingReview from "./components/BookingReview";
 
 import "./App.css";
 
 function App() {
 
   const [page, setPage] = useState("home");
+  const [selectedHotel, setSelectedHotel] = useState(null);
+  const [hotelSearch, setHotelSearch] = useState(null);
+  const [bookingData, setBookingData] = useState(null);
 
   const [customer, setCustomer] = useState(() => {
 
@@ -30,6 +35,15 @@ function App() {
     setPage("dashboard");
 
   };
+  const handleSelectHotel = (hotel, searchData) => {
+
+  setSelectedHotel(hotel);
+
+  setHotelSearch(searchData);
+
+  setPage("hotel-details");
+
+};
 
   const handleLogout = () => {
 
@@ -69,13 +83,107 @@ function App() {
 
   }
 if (page === "hotels") {
-
   return (
     <Hotels
-      onBack={() => setPage("dashboard")}
+      onBack={() => setPage("home")}
+      onSelectHotel={handleSelectHotel}
     />
   );
+}
 
+if (page === "hotel-details") {
+  return (
+    <HotelDetails
+      hotel={selectedHotel}
+      searchData={hotelSearch}
+      onBack={() => setPage("hotels")}
+      onBook={(data) => {
+        console.log("BOOKING DATA RECEIVED:", data);
+        setBookingData(data);
+        setPage("booking-review");
+
+      }}
+    />
+  );
+}
+if (page === "booking-review") {
+  return (
+    <BookingReview
+      bookingData={bookingData}
+      onBack={() =>  setPage("hotel-details")
+      }
+      onConfirm={async (data) => {
+    console.log("CONFIRM BOOKING:", data);
+
+    try {
+        const response = await fetch(
+            "http://localhost:5000/api/hotels/book",
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    customer_id: 1,
+                    hotel_id: data.hotel.id,
+                    room_id: 1,
+
+                    check_in: data.searchData.checkIn,
+                    check_out: data.searchData.checkOut,
+
+                    guests: data.searchData.guests,
+
+                    special_requests:
+                        data.customer.specialRequests || ""
+                })
+            }
+        );
+
+        const result = await response.json();
+
+        console.log("BOOKING API RESPONSE:", result);
+
+        if (!response.ok || !result.success) {
+            alert(
+                result.message ||
+                "Unable to create booking"
+            );
+            return;
+        }
+
+        alert(
+  `Booking created successfully!\n\n` +
+  `Reference: ${result.booking.booking_reference}\n` +
+  `Hotel: ${result.booking.hotel.name}\n` +
+  `Total: ${result.booking.pricing.currency} ${Number(
+    result.booking.pricing.total_customer_amount
+  ).toLocaleString()}`
+);
+        
+
+        // We'll replace this with the payment page next
+        console.log(
+            "BOOKING CREATED:",
+            result.booking
+        );
+
+    } catch (error) {
+        console.error(
+            "BOOKING ERROR:",
+            error
+        );
+
+        alert(
+            "Unable to connect to the booking server."
+        );
+    }
+}}
+/>
+  );
+}
+
+
+if (page === "dashboard") {
 }
   if (page === "dashboard") {
 

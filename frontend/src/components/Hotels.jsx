@@ -371,14 +371,18 @@ function Hotels({ onBack, onSelectHotel }) {
 
 
                       <button
-                        type="button"
-                        className="view-hotel-button"
-                        onClick={() =>
-                          onSelectHotel(hotel)
-                        }
-                      >
-                        View Hotel
-                      </button>
+  className="view-hotel-button"
+  onClick={() =>
+    onSelectHotel(hotel, {
+            destination,
+            checkIn,
+            checkOut,
+            guests
+    })
+  }
+>
+  View Hotel
+</button>
 
                     </div>
 
