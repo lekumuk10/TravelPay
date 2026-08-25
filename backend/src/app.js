@@ -5,6 +5,7 @@ require("dotenv").config();
 
 const authRoutes = require("./routes/auth");
 const hotelRoutes = require("./routes/hotels");
+const paymentsRoutes = require("./routes/payments");
 
 const app = express();
 
@@ -13,7 +14,7 @@ app.use(express.json());
 
 app.use("/api/auth", authRoutes);
 app.use("/api/hotels", hotelRoutes);
-
+app.use("/api/payments", paymentsRoutes);
 app.get("/", (req, res) => {
     res.json({
         message: "TravelPay Kenya API is running",
